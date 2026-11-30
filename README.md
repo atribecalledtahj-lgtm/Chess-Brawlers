@@ -4,7 +4,7 @@ A chess platform where every capture cuts to a fight.
 
 ## Playing
 
-- **Online** — rated matches at 3, 5, 10 and 60 minutes, with live clocks,
+- **Online** — rated matches at 3, 5, 10 and 30 minutes, with live clocks,
   matchmaking, ratings and a leaderboard. No multi-day games.
 - **Karate Mode** — 2D anime fights against the computer, five levels, four play styles.
 - **3D Battle Mode** — a rotatable 3D board with weapons and magic.

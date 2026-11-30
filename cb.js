@@ -13,7 +13,7 @@ const TCS = [
   { tc: '3+0',  label: '3 min',  sub: 'Blitz',     cat: 'blitz' },
   { tc: '5+0',  label: '5 min',  sub: 'Blitz',     cat: 'blitz' },
   { tc: '10+0', label: '10 min', sub: 'Rapid',     cat: 'rapid' },
-  { tc: '60+0', label: '60 min', sub: 'Classical', cat: 'classical' },
+  { tc: '30+0', label: '30 min', sub: 'Classical', cat: 'classical' },
 ];
 
 const RATING_COL = {
