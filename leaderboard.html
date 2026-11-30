@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Ranks · Chess Brawlers</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chess Brawlers">
+<meta name="theme-color" content="#120f1c">
+<link rel="stylesheet" href="cb.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img src="apple-touch-icon.png" alt="">
+    <div><h1><b>Chess</b> Brawlers</h1><div class="sub">THE RANKS</div></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="list" id="list"><div class="empty">Loading…</div></div>
+  <p class="muted" style="margin-top:14px">Ratings start at 1200 and move after every rated game.</p>
+</div>
+<nav class="tab">
+  <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Play</a>
+  <a href="leaderboard.html" class="on"><svg viewBox="0 0 24 24"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3"/><path d="M7 5H4v2a3 3 0 003 3"/></svg>Ranks</a>
+  <a href="profile.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a>
+</nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="cb.js"></script>
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const CATS = [['blitz','Blitz'],['rapid','Rapid'],['classical','Classical']];
+let cat = localStorage.getItem('cb-lbcat') || 'blitz', myId = null;
+
+$('tabs').innerHTML = CATS.map(([c,l]) =>
+  '<button data-c="' + c + '"' + (c === cat ? ' class="on"' : '') + '>' + l + '</button>').join('');
+[...$('tabs').children].forEach(b => b.onclick = () => {
+  cat = b.dataset.c; localStorage.setItem('cb-lbcat', cat);
+  [...$('tabs').children].forEach(x => x.classList.toggle('on', x.dataset.c === cat));
+  load();
+});
+
+async function load(){
+  $('list').innerHTML = '<div class="empty">Loading…</div>';
+  const col = CB.RATING_COL[cat];
+  try {
+    const { data, error } = await CB.client()
+      .from('profiles').select('id,username,games,wins,losses,draws,' + col)
+      .gt('games', 0).order(col, { ascending: false }).limit(50);
+    if (error) throw error;
+    if (!data || !data.length) {
+      $('list').innerHTML = '<div class="empty">No rated games yet. Be the first.</div>';
+      return;
+    }
+    $('list').innerHTML = data.map((p,i) =>
+      '<div class="item"' + (p.id === myId ? ' style="background:#241d3e"' : '') + '>' +
+      '<div class="rank">' + (i+1) + '</div>' +
+      '<div class="nm">' + CB.esc(p.username) + '<small>' + p.wins + 'W · ' + p.losses + 'L · ' + p.draws + 'D</small></div>' +
+      '<div class="val">' + p[col] + '</div></div>').join('');
+  } catch (e) {
+    $('list').innerHTML = '<div class="empty">Could not load the ranks.</div>';
+  }
+}
+(async () => {
+  if (!window.supabase) { $('list').innerHTML = '<div class="empty">You are offline.</div>'; return; }
+  const u = await CB.me(); myId = u ? u.id : null;
+  load();
+})();
+</script>
+</body>
+</html>

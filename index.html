@@ -11,38 +11,220 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Chess Brawlers">
 <meta name="theme-color" content="#120f1c">
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at top,#3a1f5c 0%,#120f1c 65%) fixed;color:#f3ecff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none}
-main{max-width:480px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;min-height:100vh}
-.logo{display:flex;align-items:center;gap:14px;margin-bottom:8px}
-.logo img{width:64px;height:64px;border-radius:16px;border:2px solid #000;box-shadow:4px 4px 0 #ff4d6d}
-h1{margin:0;font-size:26px;font-weight:900;font-style:italic;letter-spacing:.5px}
-h1 b{color:#ff4d6d}
-.sub{color:#b9a8e6;font-size:13px;font-weight:700;letter-spacing:2px}
-a.mode{display:block;text-decoration:none;color:inherit;background:#1b1530;border:2px solid #000;border-radius:18px;padding:18px;box-shadow:5px 5px 0 #000}
-a.mode:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
-a.mode h2{margin:0 0 6px;font-size:21px;font-style:italic;font-weight:900}
-a.mode p{margin:0;color:#cfc4ee;font-size:14px;line-height:1.4}
-.k{border-left:8px solid #ff4d6d}.d{border-left:8px solid #7c9cff}
-.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1.5px;padding:3px 8px;border-radius:999px;background:#ff4d6d;color:#fff;margin-bottom:8px}
-.d .tag{background:#7c9cff;color:#0a0d18}
-footer{margin-top:auto;color:#7d7399;font-size:12px;text-align:center}
-#install{display:none;background:#241d38;border:1px dashed #6d5fa0;border-radius:14px;padding:12px 14px;font-size:13px;color:#d6cbf2;line-height:1.45}
-</style>
+<link rel="stylesheet" href="cb.css">
 </head>
 <body>
-<main>
-  <div class="logo"><img src="apple-touch-icon.png" alt=""><div><h1><b>Chess</b> Brawlers</h1><div class="sub">EVERY CAPTURE IS A FIGHT</div></div></div>
-  <div id="install">To install: tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>. Chess Brawlers will open full-screen like an app and works offline.</div>
-  <a class="mode k" href="karate.html"><span class="tag">2D · ANIME</span><h2>Karate Mode</h2><p>Classic board. Every capture cuts to an anime karate fight with signature moves and a K.O.</p></a>
-  <a class="mode d" href="3d.html"><span class="tag">3D</span><h2>3D Battle Mode</h2><p>A full 3D board you can rotate and zoom. Pieces battle with weapons, magic and shockwaves.</p></a>
-  <footer>Engine with opening book and 4 play styles · works offline</footer>
-</main>
+<div class="wrap">
+  <div class="top">
+    <img src="apple-touch-icon.png" alt="">
+    <div><h1><b>Chess</b> Brawlers</h1><div class="sub">EVERY CAPTURE IS A FIGHT</div></div>
+    <div class="me" id="meBox" hidden><b id="meName">—</b><span id="meRating"></span></div>
+  </div>
+
+  <!-- signed out -->
+  <div id="gate" hidden>
+    <div class="card">
+      <div class="tabs">
+        <button id="tabIn" class="on">Sign in</button>
+        <button id="tabUp">Create account</button>
+      </div>
+      <div class="field"><label>Email</label><input id="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></div>
+      <div class="field"><label>Password</label><input id="pw" type="password" autocomplete="current-password"></div>
+      <div class="err" id="authErr"></div>
+      <button class="btn" id="goAuth">Sign in</button>
+      <div style="height:10px"></div>
+      <button class="btn ghost" id="goGuest">Play as guest</button>
+    </div>
+    <p class="muted">A guest account keeps your rating on this device. Add an email later to play from anywhere.</p>
+  </div>
+
+  <!-- signed in -->
+  <div id="home" hidden>
+    <div class="card k" id="resumeCard" hidden>
+      <h2>Game in progress</h2>
+      <p id="resumeLine">You have an unfinished match.</p>
+      <div style="height:12px"></div>
+      <button class="btn sm" id="goResume">Back to the board</button>
+    </div>
+
+    <h3 class="sec">Play online</h3>
+    <div class="tcs" id="tcs"></div>
+    <div style="height:12px"></div>
+    <button class="btn" id="goFind">Find opponent</button>
+
+    <h3 class="sec">Play the computer</h3>
+    <a class="card k" href="karate.html"><h2>Karate Mode</h2><p>Captures cut to a 2D anime fight. Five difficulty levels and four play styles.</p></a>
+    <a class="card d" href="3d.html"><h2>3D Battle Mode</h2><p>A board you can rotate and zoom. Pieces duel with weapons and magic.</p></a>
+  </div>
+</div>
+
+<div class="seek" id="seek">
+  <h2>Finding an opponent</h2>
+  <p id="seekTc">3 min · Blitz</p>
+  <div class="dots"><i></i><i></i><i></i></div>
+  <p class="muted" id="seekWait">Waiting…</p>
+  <button class="btn alt" id="seekCancel" style="max-width:220px">Cancel</button>
+</div>
+
+<nav class="tab">
+  <a href="index.html" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Play</a>
+  <a href="leaderboard.html"><svg viewBox="0 0 24 24"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3"/><path d="M7 5H4v2a3 3 0 003 3"/></svg>Ranks</a>
+  <a href="profile.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="cb.js"></script>
 <script>
-var standalone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent))document.getElementById('install').style.display='block';
-if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+let mode = 'in', tc = localStorage.getItem('cb-tc') || '3+0', profile = null, seeking = false, sub = null, poll = null;
+
+/* ---------- time controls ---------- */
+function paintTcs(){
+  $('tcs').innerHTML = CB.TCS.map(t =>
+    '<div class="tc' + (t.tc === tc ? ' on' : '') + '" data-tc="' + t.tc + '">' +
+    '<b>' + t.label + '</b><span>' + t.sub + '</span>' +
+    '<i>' + (profile ? CB.ratingOf(profile, t.cat) : '—') + '</i></div>').join('');
+  [...$('tcs').children].forEach(el => el.onclick = () => {
+    tc = el.dataset.tc; localStorage.setItem('cb-tc', tc); paintTcs();
+  });
+}
+
+/* ---------- auth screen ---------- */
+function setMode(m){
+  mode = m;
+  $('tabIn').classList.toggle('on', m === 'in');
+  $('tabUp').classList.toggle('on', m === 'up');
+  $('goAuth').textContent = m === 'in' ? 'Sign in' : 'Create account';
+  $('pw').setAttribute('autocomplete', m === 'in' ? 'current-password' : 'new-password');
+  $('authErr').textContent = '';
+}
+$('tabIn').onclick = () => setMode('in');
+$('tabUp').onclick = () => setMode('up');
+
+$('goAuth').onclick = async () => {
+  const email = $('email').value.trim(), pw = $('pw').value;
+  if (!email || !pw) { $('authErr').textContent = 'Enter an email and password.'; return; }
+  if (mode === 'up' && pw.length < 8) { $('authErr').textContent = 'Use at least 8 characters.'; return; }
+  $('goAuth').disabled = true; $('authErr').textContent = '';
+  try {
+    const { data, error } = mode === 'in' ? await CB.signIn(email, pw) : await CB.signUp(email, pw);
+    if (error) throw error;
+    if (mode === 'up' && data.user && !data.session) {
+      $('authErr').textContent = 'Check your email to confirm the account, then sign in.';
+      setMode('in'); return;
+    }
+    await boot();
+  } catch (e) {
+    $('authErr').textContent = e.message || 'That did not work.';
+  } finally { $('goAuth').disabled = false; }
+};
+
+$('goGuest').onclick = async () => {
+  $('goGuest').disabled = true; $('authErr').textContent = '';
+  try {
+    const { error } = await CB.signInGuest();
+    if (error) throw error;
+    await boot();
+  } catch (e) {
+    $('authErr').textContent = 'Guest play is not switched on for this site yet.';
+  } finally { $('goGuest').disabled = false; }
+};
+
+/* ---------- matchmaking ---------- */
+async function stopSeeking(){
+  seeking = false;
+  $('seek').classList.remove('show');
+  if (sub) { try { CB.client().removeChannel(sub); } catch(e){} sub = null; }
+  if (poll) { clearInterval(poll); poll = null; }
+  try { await CB.client().rpc('leave_queue'); } catch(e){}
+}
+$('seekCancel').onclick = stopSeeking;
+
+function enter(gameId){
+  seeking = false;
+  if (sub) { try { CB.client().removeChannel(sub); } catch(e){} sub = null; }
+  if (poll) { clearInterval(poll); poll = null; }
+  location.href = 'game.html?g=' + gameId;
+}
+
+$('goFind').onclick = async () => {
+  const t = CB.TCS.find(x => x.tc === tc) || CB.TCS[0];
+  $('seekTc').textContent = t.label + ' · ' + t.sub;
+  $('seekWait').textContent = 'Waiting…';
+  $('seek').classList.add('show');
+  seeking = true;
+  let gameId = null;
+  try {
+    const { data, error } = await CB.client().rpc('join_queue', { p_tc: tc });
+    if (error) throw error;
+    gameId = data;
+  } catch (e) {
+    await stopSeeking();
+    CB.toast('Could not reach the matchmaker.');
+    return;
+  }
+  if (gameId) return enter(gameId);
+
+  const u = await CB.me();
+  sub = CB.client().channel('q-' + u.id)
+    .on('postgres_changes',
+      { event: 'UPDATE', schema: 'public', table: 'queue', filter: 'user_id=eq.' + u.id },
+      p => { if (p.new && p.new.game_id) enter(p.new.game_id); })
+    .subscribe();
+
+  const t0 = Date.now();
+  poll = setInterval(async () => {
+    if (!seeking) return;
+    const s = Math.floor((Date.now() - t0) / 1000);
+    $('seekWait').textContent = 'Waiting… ' + s + 's';
+    try {
+      const { data } = await CB.client().rpc('join_queue', { p_tc: tc });
+      if (data) enter(data);
+    } catch(e){}
+  }, 2500);
+};
+
+/* ---------- boot ---------- */
+async function boot(){
+  if (!window.supabase) {
+    $('gate').hidden = false;
+    $('authErr').textContent = 'You are offline. The computer modes still work.';
+    $('home').hidden = false; $('goFind').disabled = true;
+    paintTcs();
+    return;
+  }
+  const u = await CB.me();
+  if (!u) { $('gate').hidden = false; $('home').hidden = true; $('meBox').hidden = true; paintTcs(); return; }
+
+  profile = await CB.myProfile();
+  $('gate').hidden = true; $('home').hidden = false; $('meBox').hidden = false;
+  $('meName').textContent = profile ? profile.username : 'Brawler';
+  const t = CB.TCS.find(x => x.tc === tc) || CB.TCS[0];
+  $('meRating').textContent = CB.ratingOf(profile, t.cat) + ' ' + t.sub.toLowerCase();
+  paintTcs();
+
+  const { data: active } = await CB.client().rpc('my_active_game');
+  if (active) {
+    $('resumeCard').hidden = false;
+    $('goResume').onclick = () => location.href = 'game.html?g=' + active;
+  } else {
+    $('resumeCard').hidden = true;
+  }
+}
+
+setMode('in');
+boot().then(() => {
+  const want = new URLSearchParams(location.search).get('find');
+  if (want && CB.TCS.some(t => t.tc === want) && !$('home').hidden) {
+    tc = want; localStorage.setItem('cb-tc', tc); paintTcs();
+    history.replaceState({}, '', 'index.html');
+    $('goFind').click();
+  }
+});
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+})();
 </script>
 </body>
 </html>

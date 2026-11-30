@@ -1,0 +1,102 @@
+/* Chess Brawlers — shared arcade styling */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at top,#3a1f5c 0%,#120f1c 65%) fixed;
+  color:#f3ecff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+
+.wrap{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
+.wrap.flush{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+
+/* ---- top bar ---- */
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.top img{width:46px;height:46px;border-radius:12px;border:2px solid #000;box-shadow:3px 3px 0 #ff4d6d;flex:none}
+.top h1{margin:0;font-size:20px;font-weight:900;font-style:italic;letter-spacing:.3px;line-height:1.1}
+.top h1 b{color:#ff4d6d}
+.top .sub{color:#b9a8e6;font-size:10px;font-weight:800;letter-spacing:1.6px;margin-top:2px}
+.top .me{margin-left:auto;text-align:right;font-size:12px;line-height:1.3}
+.top .me b{display:block;font-size:14px;font-weight:800}
+.top .me span{color:#b9a8e6}
+
+/* ---- cards ---- */
+.card{background:#1b1530;border:2px solid #000;border-radius:16px;padding:16px;box-shadow:5px 5px 0 #000;margin-bottom:14px}
+.card h2{margin:0 0 4px;font-size:17px;font-weight:900;font-style:italic}
+.card p{margin:0;color:#cfc4ee;font-size:13px;line-height:1.45}
+.card.k{border-left:8px solid #ff4d6d}
+.card.d{border-left:8px solid #7c9cff}
+.card.g{border-left:8px solid #3fb56b}
+
+h3.sec{margin:22px 0 10px;font-size:12px;font-weight:900;letter-spacing:2px;color:#b9a8e6;text-transform:uppercase}
+
+/* ---- buttons ---- */
+.btn{display:block;width:100%;padding:14px;border-radius:14px;border:2px solid #000;background:#ff4d6d;color:#fff;
+  font-weight:900;font-size:15px;font-style:italic;letter-spacing:.4px;box-shadow:4px 4px 0 #000;cursor:pointer}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.btn[disabled]{opacity:.5}
+.btn.alt{background:#2a2148;color:#e8dfff}
+.btn.ghost{background:transparent;border:2px dashed #6d5fa0;box-shadow:none;color:#cfc4ee;font-style:normal;font-weight:700}
+.btn.ghost:active{transform:none}
+.btn.sm{padding:10px;font-size:13px;border-radius:11px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+
+/* ---- time control grid ---- */
+.tcs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tc{background:#241d3e;border:2px solid #000;border-radius:14px;padding:14px 12px;text-align:center;
+  box-shadow:4px 4px 0 #000;cursor:pointer}
+.tc:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.tc b{display:block;font-size:19px;font-weight:900;font-style:italic}
+.tc span{display:block;font-size:10px;font-weight:800;letter-spacing:1.4px;color:#b9a8e6;margin-top:3px}
+.tc i{display:block;font-size:11px;color:#8d7fb8;font-style:normal;margin-top:6px}
+.tc.on{background:#ff4d6d;border-color:#000}
+.tc.on span,.tc.on i{color:#ffe3e9}
+
+/* ---- forms ---- */
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;font-weight:800;letter-spacing:1.2px;color:#b9a8e6;margin-bottom:5px;text-transform:uppercase}
+.field input{width:100%;padding:12px;border-radius:12px;border:2px solid #000;background:#120f1c;color:#f3ecff;
+  -webkit-user-select:text;user-select:text}
+.field input:focus{outline:none;border-color:#ff4d6d}
+.err{color:#ff8da0;font-size:12px;margin-top:8px;min-height:16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:9px;border-radius:11px;border:2px solid #000;background:#2a2148;color:#b9a8e6;font-weight:800;font-size:13px;cursor:pointer}
+.tabs button.on{background:#ff4d6d;color:#fff}
+
+/* ---- lists ---- */
+.list{background:#1b1530;border:2px solid #000;border-radius:16px;box-shadow:5px 5px 0 #000;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid #2d2449}
+.item:last-child{border-bottom:none}
+.item .rank{width:26px;font-weight:900;font-style:italic;color:#8d7fb8;font-size:14px;flex:none}
+.item .nm{flex:1;min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .nm small{display:block;color:#8d7fb8;font-weight:600;font-size:11px}
+.item .val{font-weight:900;font-style:italic;font-size:15px;flex:none}
+.item .val.w{color:#3fb56b}.item .val.l{color:#ff6b84}.item .val.d{color:#b9a8e6}
+.empty{padding:26px 16px;text-align:center;color:#8d7fb8;font-size:13px}
+
+/* ---- bottom nav ---- */
+nav.tab{position:fixed;left:0;right:0;bottom:0;display:flex;background:#16112a;border-top:2px solid #000;
+  padding-bottom:env(safe-area-inset-bottom);z-index:40}
+nav.tab a{flex:1;padding:10px 4px 9px;text-align:center;color:#8d7fb8;font-size:10px;font-weight:800;letter-spacing:.6px}
+nav.tab a svg{display:block;margin:0 auto 3px;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
+nav.tab a.on{color:#ff4d6d}
+
+/* ---- toast ---- */
+#cbToast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translate(-50%,16px);
+  background:#2a2148;border:2px solid #000;border-radius:12px;padding:10px 16px;font-size:13px;font-weight:700;
+  box-shadow:4px 4px 0 #000;opacity:0;pointer-events:none;transition:.22s;z-index:90;max-width:88vw;text-align:center}
+#cbToast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---- searching overlay ---- */
+.seek{position:fixed;inset:0;background:rgba(12,9,20,.93);display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:18px;z-index:80;padding:24px;text-align:center}
+.seek.show{display:flex}
+.seek h2{margin:0;font-size:24px;font-weight:900;font-style:italic}
+.seek p{margin:0;color:#b9a8e6;font-size:14px}
+.seek .dots{display:flex;gap:9px}
+.seek .dots i{width:11px;height:11px;border-radius:50%;background:#ff4d6d;animation:bop 1s infinite}
+.seek .dots i:nth-child(2){animation-delay:.16s}
+.seek .dots i:nth-child(3){animation-delay:.32s}
+@keyframes bop{0%,80%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-11px);opacity:1}}
+.muted{color:#8d7fb8;font-size:12px;text-align:center;line-height:1.5}

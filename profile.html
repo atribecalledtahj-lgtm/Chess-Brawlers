@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Profile · Chess Brawlers</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chess Brawlers">
+<meta name="theme-color" content="#120f1c">
+<link rel="stylesheet" href="cb.css">
+<style>
+.ratings{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rt{background:#241d3e;border:2px solid #000;border-radius:13px;padding:12px;text-align:center}
+.rt b{display:block;font-size:23px;font-weight:900;font-style:italic}
+.rt span{display:block;font-size:10px;font-weight:800;letter-spacing:1.4px;color:#b9a8e6;margin-top:3px}
+.rec{display:flex;gap:8px;margin-top:12px}
+.rec div{flex:1;background:#241d3e;border:2px solid #000;border-radius:11px;padding:9px;text-align:center}
+.rec b{display:block;font-size:18px;font-weight:900;font-style:italic}
+.rec span{font-size:10px;color:#b9a8e6;font-weight:800;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img src="apple-touch-icon.png" alt="">
+    <div><h1><b>Chess</b> Brawlers</h1><div class="sub">PROFILE</div></div>
+  </div>
+
+  <div id="out" hidden>
+    <div class="card"><h2>Not signed in</h2><p>Sign in to keep a rating and a game history.</p>
+      <div style="height:12px"></div><button class="btn" onclick="location.href='index.html'">Go to sign in</button></div>
+  </div>
+
+  <div id="in" hidden>
+    <div class="card">
+      <div class="field"><label>Player name</label><input id="uname" maxlength="16" autocapitalize="off" spellcheck="false"></div>
+      <div class="err" id="nameErr"></div>
+      <button class="btn sm alt" id="saveName">Save name</button>
+      <div class="rec">
+        <div><b id="sw">0</b><span>WON</span></div>
+        <div><b id="sl">0</b><span>LOST</span></div>
+        <div><b id="sd">0</b><span>DRAWN</span></div>
+      </div>
+    </div>
+
+    <h3 class="sec">Ratings</h3>
+    <div class="ratings" id="ratings"></div>
+
+    <h3 class="sec">Recent games</h3>
+    <div class="list" id="games"><div class="empty">Loading…</div></div>
+
+    <div style="height:18px"></div>
+    <button class="btn ghost" id="out2">Sign out</button>
+    <p class="muted" style="margin-top:12px" id="guestNote" hidden>You are playing as a guest. This account lives on this device only.</p>
+  </div>
+</div>
+<nav class="tab">
+  <a href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Play</a>
+  <a href="leaderboard.html"><svg viewBox="0 0 24 24"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3"/><path d="M7 5H4v2a3 3 0 003 3"/></svg>Ranks</a>
+  <a href="profile.html" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a>
+</nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="cb.js"></script>
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const CATS = [['blitz','BLITZ'],['rapid','RAPID'],['classical','CLASSICAL'],['bullet','BULLET']];
+
+$('out2').onclick = async () => { await CB.signOut(); location.href = 'index.html'; };
+
+$('saveName').onclick = async () => {
+  $('nameErr').textContent = '';
+  const r = await CB.setUsername($('uname').value);
+  if (r.error) { $('nameErr').textContent = r.error.message; return; }
+  CB.toast('Name saved.');
+};
+
+function when(iso){
+  const d = new Date(iso), diff = (Date.now() - d.getTime()) / 1000;
+  if (diff < 3600) return Math.max(1, Math.round(diff / 60)) + 'm ago';
+  if (diff < 86400) return Math.round(diff / 3600) + 'h ago';
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+(async () => {
+  if (!window.supabase) { $('out').hidden = false; return; }
+  const u = await CB.me();
+  if (!u) { $('out').hidden = false; return; }
+  $('in').hidden = false;
+
+  const p = await CB.myProfile();
+  if (p) {
+    $('uname').value = p.username;
+    $('sw').textContent = p.wins; $('sl').textContent = p.losses; $('sd').textContent = p.draws;
+    $('ratings').innerHTML = CATS.map(([c,l]) =>
+      '<div class="rt"><b>' + CB.ratingOf(p, c) + '</b><span>' + l + '</span></div>').join('');
+  }
+  if (u.is_anonymous) $('guestNote').hidden = false;
+
+  const { data: gs } = await CB.client().from('games')
+    .select('*').or('white_id.eq.' + u.id + ',black_id.eq.' + u.id)
+    .eq('status', 'finished').order('ended_at', { ascending: false }).limit(20);
+
+  if (!gs || !gs.length) { $('games').innerHTML = '<div class="empty">No finished games yet.</div>'; return; }
+
+  const ids = [...new Set(gs.map(g => g.white_id === u.id ? g.black_id : g.white_id))];
+  const { data: others } = await CB.client().from('profiles').select('id,username').in('id', ids);
+  const nameOf = id => { const o = (others || []).find(x => x.id === id); return o ? o.username : 'Opponent'; };
+
+  $('games').innerHTML = gs.map(g => {
+    const oppId = g.white_id === u.id ? g.black_id : g.white_id;
+    const txt = CB.resultLine(g, u.id);
+    const cls = txt === 'You won' ? 'w' : txt === 'You lost' ? 'l' : 'd';
+    const mark = txt === 'You won' ? 'W' : txt === 'You lost' ? 'L' : 'D';
+    const d = CB.ratingDelta(g, u.id);
+    return '<a class="item" href="game.html?g=' + g.id + '">' +
+      '<div class="rank ' + cls + '" style="color:inherit">' +
+      '<span class="val ' + cls + '">' + mark + '</span></div>' +
+      '<div class="nm">' + CB.esc(nameOf(oppId)) + '<small>' + g.tc.split('+')[0] + ' min · ' +
+      CB.esc(g.reason || '') + ' · ' + when(g.ended_at) + '</small></div>' +
+      '<div class="val ' + (d > 0 ? 'w' : d < 0 ? 'l' : 'd') + '">' +
+      (d === null ? '' : (d > 0 ? '+' : '') + d) + '</div></a>';
+  }).join('');
+})();
+</script>
+</body>
+</html>
