@@ -1,5 +1,5 @@
 // Chess Brawlers service worker: offline play + background updates
-const CACHE = 'chess-brawlers-v1';
+const CACHE = 'chess-brawlers-v2';
 const CORE = ['./', 'index.html', 'karate.html', '3d.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 self.addEventListener('install', e => {
