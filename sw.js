@@ -1,9 +1,9 @@
 /* Chess Brawlers service worker.
    Pages are fetched fresh when the network allows so updates land right away;
    everything else is served from cache first for speed and offline play. */
-const CACHE = 'chess-brawlers-v3';
+const CACHE = 'chess-brawlers-v4';
 const CORE = [
-  './', 'index.html', 'game.html', 'karate.html', '3d.html',
+  './', 'index.html', 'game.html', 'karate.html','setup.html', '3d.html',
   'leaderboard.html', 'profile.html',
   'cb.css', 'cb.js', 'engine.js',
   'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',

@@ -1671,6 +1671,7 @@ const E=ChessEngine;const CE_OPEN=()=>E.openingName(G.pos);
 const P=1,N=2,B=3,R=4,Q=5,K=6;
 const NAMES=['','NINJA','DRAGON','SAMURAI','SUMO','KUNOICHI','EMPEROR'];
 const LEVELS={1:{name:'Beginner',depth:1,time:300,noise:300},2:{name:'Casual',depth:2,time:400,noise:90},3:{name:'Club',depth:6,time:400,noise:0},4:{name:'Strong',depth:40,time:1000,noise:0},5:{name:'Maximum',depth:40,time:3000,noise:0}};
+const QS=new URLSearchParams(location.search);const START_FEN=(QS.get('fen')||'').replace(/_/g,' ')||null;
 const G={style:'adaptive',seed:1,pos:E.makePos(),moves:[],sans:[],keys:[],legal:[],st:null,mode:'w',level:3,fx:'full',sel:-1,hint:null,busy:false,thinking:false,token:0,flipped:false};
 
 /* ============ engine worker ============ */
@@ -2350,12 +2351,12 @@ function setEval(cp){$('evalFill').style.width=(100/(1+Math.exp(-cp/250)))+'%';$
 function fmtEval(cp){const a=Math.abs(cp);if(a>=E.MATE)return cp>0?'1-0':'0-1';if(a>E.MATE-200)return (cp>0?'+':'-')+'M'+Math.ceil((E.MATE-a)/2);return (cp>0?'+':cp<0?'-':'')+(a/100).toFixed(1);}
 function newGame(){
   G.seed=(Math.random()*2147483647)|0;
-  G.token++;G.pos=E.makePos();G.moves=[];G.sans=[];G.keys=[E.posKey(G.pos)];
+  G.token++;G.pos=E.makePos(START_FEN||undefined);G.moves=[];G.sans=[];G.keys=[E.posKey(G.pos)];
   G.sel=-1;G.hint=null;G.thinking=false;G.busy=false;G.flipped=G.mode==='b';slides=[];
   G.st=E.status(G.pos,G.keys);G.legal=G.st.legal;setEval(0);setStatus();afterMove();
 }
 function rebuild(ms){
-  G.token++;G.pos=E.makePos();G.moves=[];G.sans=[];G.keys=[E.posKey(G.pos)];
+  G.token++;G.pos=E.makePos(START_FEN||undefined);G.moves=[];G.sans=[];G.keys=[E.posKey(G.pos)];
   for(const m of ms){G.sans.push(E.toSAN(G.pos,m));E.make(G.pos,m);G.moves.push(m);G.keys.push(E.posKey(G.pos));}
   G.sel=-1;G.hint=null;G.thinking=false;slides=[];
   G.st=E.status(G.pos,G.keys);G.legal=G.st.legal;setStatus();afterMove();
@@ -2437,6 +2438,7 @@ function loop(now){
 function onResize(){fitBoard();if(S.on)fitFight();}
 window.addEventListener('resize',onResize);
 fitBoard();fitFight();
+if(START_FEN){try{E.makePos(START_FEN);G.mode=QS.get('as')||(START_FEN.split(' ')[1]==='b'?'b':'w');$('selMode').value=G.mode;}catch(e){}}
 newGame();
 requestAnimationFrame(loop);
 window.__G=G;window.__doMove=doMove;window.__S=S;window.__playFight=playFight;

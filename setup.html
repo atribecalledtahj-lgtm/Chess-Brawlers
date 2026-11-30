@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Set Up a Position · Chess Brawlers</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#120f1c">
+<link rel="stylesheet" href="cb.css">
+<style>
+.shot{background:#0b0914;border:1px solid #2c2540;border-radius:12px;padding:8px;margin-bottom:12px}
+.shot img{width:100%;max-height:46vh;object-fit:contain;display:block;border-radius:8px}
+.shot .hint{font-size:12px;opacity:.7;margin:6px 2px 0}
+#bd{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#bd div{display:flex;align-items:center;justify-content:center;font-size:min(9vw,44px);line-height:1}
+#bd .l{background:#e8d5b0}#bd .d{background:#a07850}
+#bd .w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}
+#bd .k{color:#111;text-shadow:0 0 1px #fff}
+.pal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.pal button{font-size:26px;padding:6px 0;border-radius:10px;border:2px solid #2c2540;background:#1a1530;color:#fff}
+.pal button.on{border-color:#ffb020;background:#2a2150}
+.pal .k2{color:#111;background:#d9cfe8}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.row .btn{flex:1;min-width:120px}
+.opt{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:14px}
+.opt label{display:flex;gap:6px;align-items:center}
+#fen{width:100%;font-family:ui-monospace,monospace;font-size:12px}
+#msg{min-height:20px;font-size:13px;margin:6px 0;color:#ff8a8a}
+#msg.ok{color:#7be28b}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="index.html"><img src="apple-touch-icon.png" alt=""></a>
+    <div><h1><b>Set Up</b> a Position</h1><div class="sub">PICK UP FROM ANY BOARD</div></div>
+  </div>
+
+  <div class="card">
+    <h2>1 · Your screenshot</h2>
+    <input type="file" id="file" accept="image/*" style="display:none">
+    <button class="btn ghost" id="pick">Choose screenshot</button>
+    <div class="shot" id="shot" hidden><img id="img" alt=""><div class="hint">Match the board below to this picture. Tap a piece, then tap squares.</div></div>
+  </div>
+
+  <div class="card">
+    <h2>2 · Build the position</h2>
+    <div class="pal" id="pal"></div>
+    <div id="bd"></div>
+    <div class="row">
+      <button class="btn ghost" id="bStart">Start position</button>
+      <button class="btn ghost" id="bClear">Clear</button>
+      <button class="btn ghost" id="bFlip">Flip view</button>
+    </div>
+    <div class="opt">
+      <label>To move <select id="turn"><option value="w">White</option><option value="b">Black</option></select></label>
+      <label>You play <select id="me"><option value="auto">Side to move</option><option value="w">White</option><option value="b">Black</option><option value="2">Both sides</option></select></label>
+    </div>
+    <div class="opt" id="cast">
+      <label><input type="checkbox" id="cK" checked>White O-O</label>
+      <label><input type="checkbox" id="cQ" checked>White O-O-O</label>
+      <label><input type="checkbox" id="ck" checked>Black O-O</label>
+      <label><input type="checkbox" id="cq" checked>Black O-O-O</label>
+    </div>
+    <label class="muted" style="display:block;margin-top:8px">Or paste a FEN</label>
+    <div class="row"><input id="fen" spellcheck="false" autocapitalize="off" autocorrect="off"><button class="btn ghost" id="bLoad" style="flex:0 0 auto;min-width:80px">Load</button></div>
+    <div id="msg"></div>
+    <button class="btn" id="bPlay">Play from here</button>
+  </div>
+  <p class="muted">Tip: send the screenshot to Claude in chat and it can hand you a ready-to-tap link for the position.</p>
+</div>
+<script>
+(function(){
+const GL={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
+let B=new Array(64).fill(''),tool='P',flip=false;
+const $=id=>document.getElementById(id);
+function pal(){const p=$('pal');p.innerHTML='';
+  const items=['K','Q','R','B','N','P','x','k','q','r','b','n','p'];
+  items.forEach(c=>{const b=document.createElement('button');
+    if(c==='x'){b.textContent='⌫';b.dataset.t='x';}
+    else{b.textContent=GL[c.toUpperCase()];b.dataset.t=c;if(c===c.toLowerCase())b.className='k2';}
+    if(c===tool)b.classList.add('on');
+    b.onclick=()=>{tool=c;pal();};p.appendChild(b);});}
+function draw(){const g=$('bd');g.innerHTML='';
+  for(let v=0;v<64;v++){const sq=flip?63-v:v;const r=sq>>3,f=sq&7;
+    const d=document.createElement('div');d.className=((r+f)%2?'d':'l');
+    const p=B[sq];if(p){d.textContent=GL[p.toUpperCase()];d.className+=p===p.toUpperCase()?' w':' k';}
+    d.onclick=()=>{B[sq]=(tool==='x'||B[sq]===tool)?'':tool;draw();fenOut();};
+    g.appendChild(d);}}
+function placement(){let s='';for(let r=0;r<8;r++){let n=0;for(let f=0;f<8;f++){const p=B[r*8+f];if(!p)n++;else{if(n){s+=n;n=0;}s+=p;}}if(n)s+=n;if(r<7)s+='/';}return s;}
+function setPlacement(pl){const rows=pl.split('/');if(rows.length!==8)throw 0;const nb=[];
+  for(const row of rows){let c=0;for(const ch of row){if(ch>='1'&&ch<='8'){for(let i=0;i<+ch;i++)nb.push('');c+=+ch;}else if('KQRBNPkqrbnp'.includes(ch)){nb.push(ch);c++;}else throw 0;}if(c!==8)throw 0;}
+  B=nb;}
+function castling(){let s='';
+  if($('cK').checked&&B[60]==='K'&&B[63]==='R')s+='K';
+  if($('cQ').checked&&B[60]==='K'&&B[56]==='R')s+='Q';
+  if($('ck').checked&&B[4]==='k'&&B[7]==='r')s+='k';
+  if($('cq').checked&&B[4]==='k'&&B[0]==='r')s+='q';
+  return s||'-';}
+function fenStr(){return placement()+' '+$('turn').value+' '+castling()+' - 0 1';}
+function fenOut(){$('fen').value=fenStr();$('msg').textContent='';}
+function check(){
+  const c=ch=>B.filter(x=>x===ch).length;
+  if(c('K')!==1||c('k')!==1)return 'You need exactly one white king and one black king.';
+  for(let i=0;i<8;i++){if(B[i]==='P'||B[i]==='p'||B[56+i]==='P'||B[56+i]==='p')return 'Pawns cannot sit on the first or last rank.';}
+  if(c('P')>8||c('p')>8)return 'More than eight pawns on one side.';
+  return '';}
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;
+  const u=URL.createObjectURL(f);$('img').src=u;$('shot').hidden=false;};
+$('bStart').onclick=()=>{setPlacement(START);$('turn').value='w';['cK','cQ','ck','cq'].forEach(i=>$(i).checked=true);draw();fenOut();};
+$('bClear').onclick=()=>{B=new Array(64).fill('');draw();fenOut();};
+$('bFlip').onclick=()=>{flip=!flip;draw();};
+$('turn').onchange=fenOut;
+['cK','cQ','ck','cq'].forEach(i=>$(i).onchange=fenOut);
+$('bLoad').onclick=()=>{try{const t=$('fen').value.trim().split(/\s+/);setPlacement(t[0]);
+  if(t[1])$('turn').value=t[1]==='b'?'b':'w';
+  const cs=t[2]||'-';$('cK').checked=cs.includes('K');$('cQ').checked=cs.includes('Q');$('ck').checked=cs.includes('k');$('cq').checked=cs.includes('q');
+  draw();fenOut();$('msg').className='ok';$('msg').textContent='Loaded.';}catch(e){$('msg').className='';$('msg').textContent='That FEN did not parse.';}};
+$('bPlay').onclick=()=>{const m=check();if(m){$('msg').className='';$('msg').textContent=m;return;}
+  const me=$('me').value;
+  let url='karate.html?fen='+encodeURIComponent(fenStr().replace(/ /g,'_'));
+  if(me!=='auto')url+='&as='+me;
+  location.href=url;};
+setPlacement(START);pal();draw();fenOut();
+})();
+</script>
+</body>
+</html>
