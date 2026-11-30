@@ -59,9 +59,12 @@ button:disabled{opacity:.45}
 </div>
 <div id="sheet">
   <h3>Dojo settings</h3>
-  <label>Mode<select id="selMode"><option value="w">Play White vs engine</option><option value="b">Play Black vs engine</option><option value="2">Two players</option></select></label>
+  <label>Mode<select id="selMode"><option value="w">Play White vs engine</option><option value="b">Play Black vs engine</option><option value="2">Two players</option><option value="cpu">Watch CPU vs CPU</option></select></label>
   <label>Engine level<select id="selLvl"><option value="1">Beginner</option><option value="2">Casual</option><option value="3" selected>Club</option><option value="4">Strong</option><option value="5">Maximum</option></select></label>
   <label>CPU style<select id="selStyle"><option value="adaptive" selected>Adaptive (reads the game)</option><option value="attacker">Attacker (mate hunter)</option><option value="gambit">Gambiteer (wild openings)</option><option value="solid">Solid (positional)</option></select></label>
+  <label>Black CPU level (watch mode)<select id="selLvlB"><option value="1">Beginner</option><option value="2">Casual</option><option value="3" selected>Club</option><option value="4">Strong</option><option value="5">Maximum</option></select></label>
+  <label>Black CPU style (watch mode)<select id="selStyleB"><option value="adaptive">Adaptive</option><option value="attacker" selected>Attacker</option><option value="gambit">Gambiteer</option><option value="solid">Solid</option></select></label>
+  <label>Watch speed<select id="selSpd"><option value="600">Normal</option><option value="1500">Relaxed</option><option value="200">Fast</option><option value="0">Instant</option></select></label>
   <label>Fight scenes<select id="selFx"><option value="full">Full fights</option><option value="quick">Quick fights</option><option value="off">Off</option></select></label>
   <label>Sound<select id="selSnd"><option value="on">On</option><option value="off">Off</option></select></label>
   <div class="row"><button class="primary" id="bNew">New game</button><button id="bClose">Close</button></div>
@@ -2315,8 +2318,8 @@ bc.addEventListener('pointerdown',e=>{
   onSquare(sq);
 });
 function userColor(){return G.mode==='w'?1:G.mode==='b'?-1:0;}
-function engineTurn(){return G.mode!=='2'&&!G.st.over&&G.pos.turn!==userColor();}
-function canMove(){return !G.st.over&&!G.busy&&!G.thinking&&(G.mode==='2'||G.pos.turn===userColor());}
+function engineTurn(){if(G.mode==='cpu')return !G.st.over;return G.mode!=='2'&&!G.st.over&&G.pos.turn!==userColor();}
+function canMove(){if(G.mode==='cpu')return false;return !G.st.over&&!G.busy&&!G.thinking&&(G.mode==='2'||G.pos.turn===userColor());}
 function onSquare(sq){
   if(!canMove())return;
   const p=G.pos.b[sq];
@@ -2339,20 +2342,21 @@ function setStatus(){
   checkSq=!G.busy&&(G.st.check||(G.st.over&&G.st.reason==='checkmate'))?G.pos.k[G.pos.turn===1?0:1]:-1;
   let s;
   if(G.st.over)s=G.st.reason==='checkmate'?'CHECKMATE — '+(G.st.winner===1?'White':'Black')+' wins':'Draw — '+G.st.reason;
-  else if(G.thinking)s='Engine is thinking…';
+  else if(G.paused)s='Paused';
+  else if(G.thinking)s=G.mode==='cpu'?(G.pos.turn===1?'White':'Black')+' CPU is thinking…':'Engine is thinking…';
   else s=(G.pos.turn===1?'White':'Black')+' to move'+(G.st.check?' — check!':'');
   $('status').textContent=s;
   $('hintText').textContent=G.hint?'Best move: '+G.hint.san+'  ('+fmtEval(G.hint.score)+')':'';
   let h='';for(let i=0;i<G.sans.length;i++){if(i%2===0)h+='<i>'+(i/2+1)+'.</i>';h+='<b>'+G.sans[i]+'</b>';}
-  const mv=$('moves');mv.innerHTML=h||'Every capture is a fight. Choose your first move.';mv.scrollLeft=mv.scrollWidth;
-  $('bHint').disabled=G.st.over||G.thinking||G.busy;$('bUndo').disabled=G.busy||!G.moves.length;
+  const mv=$('moves');mv.innerHTML=h||(G.mode==='cpu'?'Sit back — the CPUs are about to fight.':'Every capture is a fight. Choose your first move.');mv.scrollLeft=mv.scrollWidth;
+  $('bHint').disabled=G.mode==='cpu'?G.st.over:(G.st.over||G.thinking||G.busy);$('bUndo').disabled=G.mode==='cpu'||G.busy||!G.moves.length;
 }
 function setEval(cp){$('evalFill').style.width=(100/(1+Math.exp(-cp/250)))+'%';$('evalText').textContent=fmtEval(cp);}
 function fmtEval(cp){const a=Math.abs(cp);if(a>=E.MATE)return cp>0?'1-0':'0-1';if(a>E.MATE-200)return (cp>0?'+':'-')+'M'+Math.ceil((E.MATE-a)/2);return (cp>0?'+':cp<0?'-':'')+(a/100).toFixed(1);}
 function newGame(){
   G.seed=(Math.random()*2147483647)|0;
   G.token++;G.pos=E.makePos(START_FEN||undefined);G.moves=[];G.sans=[];G.keys=[E.posKey(G.pos)];
-  G.sel=-1;G.hint=null;G.thinking=false;G.busy=false;G.flipped=G.mode==='b';slides=[];
+  G.paused=false;$('bHint').textContent=G.mode==='cpu'?'Pause':'Best move';$('bHint').disabled=false;G.sel=-1;G.hint=null;G.thinking=false;G.busy=false;G.flipped=G.mode==='b';slides=[];
   G.st=E.status(G.pos,G.keys);G.legal=G.st.legal;setEval(0);setStatus();afterMove();
 }
 function rebuild(ms){
@@ -2388,9 +2392,17 @@ async function afterMove(){
   const tok=G.token;
   if(G.st.over){setEval(G.st.reason==='checkmate'?G.st.winner*E.MATE:0);if(G.st.reason==='checkmate')sfx('ko');setStatus();return;}
   if(engineTurn()){
+    const watch=G.mode==='cpu';
+    if(watch){
+      const gap=+$('selSpd').value;
+      if(G.moves.length&&gap)await new Promise(z=>setTimeout(z,gap));
+      while(G.paused&&tok===G.token)await new Promise(z=>setTimeout(z,150));
+      if(tok!==G.token)return;
+    }
     G.thinking=true;setStatus();
-    const L=LEVELS[G.level],t0=performance.now();
-    const r=await think(G.moves,{depth:L.depth,time:L.time,noise:L.noise,style:G.style,seed:G.seed});
+    const blk=watch&&G.pos.turn===-1;
+    const L=LEVELS[blk?+$('selLvlB').value:G.level],t0=performance.now();
+    const r=await think(G.moves,{depth:L.depth,time:watch?Math.min(L.time,800):L.time,noise:L.noise,style:blk?$('selStyleB').value:G.style,seed:G.seed+(blk?7:0)+G.moves.length});
     const dt=performance.now()-t0;if(dt<150)await new Promise(z=>setTimeout(z,150-dt));
     if(tok!==G.token)return;
     G.thinking=false;if(!L.noise)setEval(r.score);
@@ -2401,14 +2413,15 @@ async function afterMove(){
 }
 
 /* ============ buttons ============ */
-$('bHint').onclick=async()=>{
+$('bHint').onclick=async()=>{const btn=$('bHint');
+  if(G.mode==='cpu'){G.paused=!G.paused;btn.textContent=G.paused?'Resume':'Pause';setStatus();return;}
   if(G.st.over||G.thinking||G.busy)return;
-  const tok=G.token,btn=$('bHint');btn.textContent='Thinking…';btn.disabled=true;
+  const tok=G.token;btn.textContent='Thinking…';btn.disabled=true;
   const r=await think(G.moves,{depth:40,time:1500,book:false});btn.textContent='Best move';
   if(tok!==G.token||!r.move||G.busy){setStatus();return;}
   G.hint={from:r.move&63,to:(r.move>>6)&63,san:E.toSAN(G.pos,r.move),score:r.score};setEval(r.score);setStatus();
 };
-$('bUndo').onclick=()=>{if(G.busy||!G.moves.length)return;const n=(G.mode!=='2'&&G.pos.turn===userColor())?2:1;rebuild(G.moves.slice(0,G.moves.length-Math.min(n,G.moves.length)));};
+$('bUndo').onclick=()=>{if(G.mode==='cpu')return;if(G.busy||!G.moves.length)return;const n=(G.mode!=='2'&&G.pos.turn===userColor())?2:1;rebuild(G.moves.slice(0,G.moves.length-Math.min(n,G.moves.length)));};
 $('bFlip').onclick=()=>{G.flipped=!G.flipped;};
 $('bSet').onclick=()=>$('sheet').classList.add('show');
 $('bClose').onclick=()=>$('sheet').classList.remove('show');
