@@ -47,6 +47,8 @@
       <button class="btn sm" id="goResume">Back to the board</button>
     </div>
 
+    <div class="card" id="offline" hidden><h2>No connection</h2><p>Online play needs a connection. The computer modes below work offline.</p></div>
+
     <h3 class="sec">Play online</h3>
     <div class="tcs" id="tcs"></div>
     <div style="height:12px"></div>
@@ -189,9 +191,9 @@ $('goFind').onclick = async () => {
 /* ---------- boot ---------- */
 async function boot(){
   if (!window.supabase) {
-    $('gate').hidden = false;
-    $('authErr').textContent = 'You are offline. The computer modes still work.';
-    $('home').hidden = false; $('goFind').disabled = true;
+    $('gate').hidden = true; $('home').hidden = false; $('meBox').hidden = true;
+    $('offline').hidden = false;
+    $('goFind').disabled = true;
     paintTcs();
     return;
   }
@@ -204,6 +206,9 @@ async function boot(){
   const t = CB.TCS.find(x => x.tc === tc) || CB.TCS[0];
   $('meRating').textContent = CB.ratingOf(profile, t.cat) + ' ' + t.sub.toLowerCase();
   paintTcs();
+
+  const next = new URLSearchParams(location.search).get('next');
+  if (next && /^[a-z0-9_.-]+\.html(\?[^#]*)?$/i.test(next)) { location.replace(next); return; }
 
   const { data: active } = await CB.client().rpc('my_active_game');
   if (active) {
