@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Chess Brawlers</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chess Brawlers">
+<meta name="theme-color" content="#120f1c">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at top,#3a1f5c 0%,#120f1c 65%) fixed;color:#f3ecff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+main{max-width:480px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;min-height:100vh}
+.logo{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.logo img{width:64px;height:64px;border-radius:16px;border:2px solid #000;box-shadow:4px 4px 0 #ff4d6d}
+h1{margin:0;font-size:26px;font-weight:900;font-style:italic;letter-spacing:.5px}
+h1 b{color:#ff4d6d}
+.sub{color:#b9a8e6;font-size:13px;font-weight:700;letter-spacing:2px}
+a.mode{display:block;text-decoration:none;color:inherit;background:#1b1530;border:2px solid #000;border-radius:18px;padding:18px;box-shadow:5px 5px 0 #000}
+a.mode:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
+a.mode h2{margin:0 0 6px;font-size:21px;font-style:italic;font-weight:900}
+a.mode p{margin:0;color:#cfc4ee;font-size:14px;line-height:1.4}
+.k{border-left:8px solid #ff4d6d}.d{border-left:8px solid #7c9cff}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1.5px;padding:3px 8px;border-radius:999px;background:#ff4d6d;color:#fff;margin-bottom:8px}
+.d .tag{background:#7c9cff;color:#0a0d18}
+footer{margin-top:auto;color:#7d7399;font-size:12px;text-align:center}
+#install{display:none;background:#241d38;border:1px dashed #6d5fa0;border-radius:14px;padding:12px 14px;font-size:13px;color:#d6cbf2;line-height:1.45}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><img src="apple-touch-icon.png" alt=""><div><h1><b>Chess</b> Brawlers</h1><div class="sub">EVERY CAPTURE IS A FIGHT</div></div></div>
+  <div id="install">To install: tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>. Chess Brawlers will open full-screen like an app and works offline.</div>
+  <a class="mode k" href="karate.html"><span class="tag">2D · ANIME</span><h2>Karate Mode</h2><p>Classic board. Every capture cuts to an anime karate fight with signature moves and a K.O.</p></a>
+  <a class="mode d" href="3d.html"><span class="tag">3D</span><h2>3D Battle Mode</h2><p>A full 3D board you can rotate and zoom. Pieces battle with weapons, magic and shockwaves.</p></a>
+  <footer>Engine with opening book and 4 play styles · works offline</footer>
+</main>
+<script>
+var standalone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent))document.getElementById('install').style.display='block';
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>
