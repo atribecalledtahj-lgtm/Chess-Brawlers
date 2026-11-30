@@ -38,6 +38,11 @@
 #msg{min-height:18px;font-size:13px;margin:8px 0;color:#ff8a8a}
 #msg.ok{color:#7be28b}
 .pick{width:100%;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:15px;background:#2a2142;color:#e6ddff}
+.rd{margin-top:10px;padding:11px 12px;border-radius:12px;font-size:14px;font-weight:700;background:#2a2142;color:#e6ddff}
+.rd.busy{background:#2a2142}.rd.ok{background:#173a26;color:#9ff0b4}.rd.bad{background:#3d1a24;color:#ffb3c0}
+.rd a{color:#ffb020}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #9d92c4;border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -48,14 +53,15 @@
   </div>
 
   <div class="card">
-    <h2>1 · Your screenshot</h2>
+    <h2>1 · Drop in a screenshot</h2>
     <input type="file" id="file" accept="image/*" style="display:none">
     <button class="pick" id="pick">📷 Choose screenshot</button>
-    <div class="shot" id="shot" hidden><img id="img" alt=""><div class="hint">Match the board below to this picture. Tap a piece, then tap squares.</div></div>
+    <div id="rd" class="rd" hidden></div>
+    <div class="shot" id="shot" hidden><img id="img" alt=""><div class="hint">Compare with the board below. Tap a piece, then a square, to fix anything.</div></div>
   </div>
 
   <div class="card">
-    <h2>2 · Build the position</h2>
+    <h2>2 · Check the board</h2>
     <div class="seg"><button id="sW" class="on">White pieces</button><button id="sB">Black pieces</button></div>
     <div class="pal" id="pal"></div>
     <div id="bd"></div>
@@ -79,8 +85,10 @@
     <div id="msg"></div>
     <button class="btn" id="bPlay">Play from here</button>
   </div>
-  <p class="muted">Tip: send the screenshot to Claude in chat and it can hand you a ready-to-tap link for the position.</p>
+  <p class="muted">The reader is very good but not perfect — glance at the board before you play.</p>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="cb.js"></script>
 <script>
 (function(){
 const GL={K:'♚\uFE0E',Q:'♛\uFE0E',R:'♜\uFE0E',B:'♝\uFE0E',N:'♞\uFE0E',P:'♟\uFE0E'};let side='w';
@@ -120,8 +128,32 @@ function check(){
   return '';}
 $('sW').onclick=()=>setSide('w');$('sB').onclick=()=>setSide('b');
 $('pick').onclick=()=>$('file').click();
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;
-  const u=URL.createObjectURL(f);$('img').src=u;$('shot').hidden=false;};
+function rd(cls,html){const e=$('rd');e.hidden=false;e.className='rd '+cls;e.innerHTML=html;}
+function shrink(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{
+  const max=1400,k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  res(c.toDataURL('image/jpeg',0.88));};im.onerror=rej;im.src=URL.createObjectURL(file);});}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
+  $('img').src=URL.createObjectURL(f);$('shot').hidden=false;
+  if(!window.CB){rd('bad','Reader not loaded — set the board up by hand.');return;}
+  rd('busy','<span class="spin"></span>Reading the board…');
+  try{
+    const data=await shrink(f);
+    const r=await CB.readBoard(data);
+    setPlacement(r.placement);
+    if(r.to_move!=='unknown')$('turn').value=r.to_move;
+    flip=r.bottom==='black';
+    ['cK','cQ','ck','cq'].forEach(i=>$(i).checked=true);
+    if(r.to_move!=='unknown')$('me').value=r.bottom==='black'?'b':'w';
+    draw();fenOut();
+    let msg='Board read. '+(r.to_move==='unknown'?'<b>Couldn\'t tell whose turn it is — set “To move”.</b>':(r.to_move==='w'?'White':'Black')+' to move.');
+    if(r.issues&&r.issues.length)msg+=' Looks off: '+r.issues.join(', ')+' — fix below.';
+    rd(r.issues&&r.issues.length?'bad':'ok',msg);
+    $('bd').scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(err){
+    if(err.code==='auth')rd('bad','Sign in first to use the reader. <a href="index.html?next=setup.html">Sign in</a>');
+    else rd('bad',CB.esc?CB.esc(err.message):err.message);
+  }};
 $('bStart').onclick=()=>{setPlacement(START);$('turn').value='w';['cK','cQ','ck','cq'].forEach(i=>$(i).checked=true);draw();fenOut();};
 $('bClear').onclick=()=>{B=new Array(64).fill('');draw();fenOut();};
 $('bFlip').onclick=()=>{flip=!flip;draw();};

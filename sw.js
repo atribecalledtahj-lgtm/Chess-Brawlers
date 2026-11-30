@@ -1,7 +1,7 @@
 /* Chess Brawlers service worker.
    Pages are fetched fresh when the network allows so updates land right away;
    everything else is served from cache first for speed and offline play. */
-const CACHE = 'chess-brawlers-v5';
+const CACHE = 'chess-brawlers-v6';
 const CORE = [
   './', 'index.html', 'game.html', 'karate.html','setup.html', '3d.html',
   'leaderboard.html', 'profile.html',

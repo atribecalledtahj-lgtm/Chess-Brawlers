@@ -87,6 +87,20 @@ async function play(action, body) {
   return out;
 }
 
+/* ---------- screenshot reader ---------- */
+async function readBoard(dataUrl) {
+  const s = await session();
+  if (!s) throw Object.assign(new Error('Sign in to read screenshots.'), { code: 'auth' });
+  const res = await fetch(CFG.url + '/functions/v1/read-board', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: CFG.key, Authorization: 'Bearer ' + s.access_token },
+    body: JSON.stringify({ image: dataUrl, media_type: 'image/jpeg' }),
+  });
+  const out = await res.json().catch(() => ({ error: 'Board reader unreachable.' }));
+  if (!res.ok) throw Object.assign(new Error(out.error || 'Could not read the board.'), { detail: out });
+  return out;
+}
+
 /* ---------- helpers ---------- */
 function fmtClock(ms) {
   if (ms == null) return '--:--';
@@ -147,6 +161,6 @@ async function requireUser(redirect) {
 w.CB = {
   CFG, TCS, RATING_COL, catOf, client, session, me, myProfile,
   signIn, signUp, signOut, signInGuest, setUsername,
-  play, fmtClock, ratingOf, resultLine, ratingDelta, esc, toast, requireUser,
+  play, readBoard, fmtClock, ratingOf, resultLine, ratingDelta, esc, toast, requireUser,
 };
 })(window);
