@@ -10,25 +10,34 @@
 <meta name="theme-color" content="#120f1c">
 <link rel="stylesheet" href="cb.css">
 <style>
-.shot{background:#0b0914;border:1px solid #2c2540;border-radius:12px;padding:8px;margin-bottom:12px}
+.shot{background:#0b0914;border:1px solid #2c2540;border-radius:12px;padding:8px;margin-top:10px}
 .shot img{width:100%;max-height:46vh;object-fit:contain;display:block;border-radius:8px}
 .shot .hint{font-size:12px;opacity:.7;margin:6px 2px 0}
-#bd{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#bd div{display:flex;align-items:center;justify-content:center;font-size:min(9vw,44px);line-height:1}
-#bd .l{background:#e8d5b0}#bd .d{background:#a07850}
-#bd .w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}
-#bd .k{color:#111;text-shadow:0 0 1px #fff}
-.pal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
-.pal button{font-size:26px;padding:6px 0;border-radius:10px;border:2px solid #2c2540;background:#1a1530;color:#fff}
-.pal button.on{border-color:#ffb020;background:#2a2150}
-.pal .k2{color:#111;background:#d9cfe8}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-.row .btn{flex:1;min-width:120px}
-.opt{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:14px}
-.opt label{display:flex;gap:6px;align-items:center}
-#fen{width:100%;font-family:ui-monospace,monospace;font-size:12px}
-#msg{min-height:20px;font-size:13px;margin:6px 0;color:#ff8a8a}
+#bd{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;container-type:inline-size;border:3px solid #0b0914;box-shadow:0 6px 0 #000}
+#bd div{display:flex;align-items:center;justify-content:center;font-size:11.5cqw;line-height:1;min-width:0;min-height:0;overflow:hidden}
+#bd .l{background:#ecd9b4}#bd .d{background:#a97c52}
+.pc-w{color:#fff;-webkit-text-stroke:1.2px #1a1428;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.pc-b{color:#1a1428;text-shadow:0 1px 0 rgba(255,255,255,.25)}
+.seg{display:flex;background:#0b0914;border-radius:12px;padding:4px;gap:4px;margin:4px 0 10px}
+.seg button{flex:1;border:0;border-radius:9px;padding:9px 0;font-weight:800;font-size:14px;background:transparent;color:#9d92c4}
+.seg button.on{background:#ffb020;color:#1a1428}
+.pal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px;container-type:inline-size}
+.pal button{aspect-ratio:1;font-size:8cqw;line-height:1;border-radius:10px;border:2px solid #2c2540;background:#ecd9b4;padding:0;display:flex;align-items:center;justify-content:center}
+.pal button.on{border-color:#ffb020;box-shadow:0 0 0 2px #ffb020}
+.pal .er{background:#2a2142;color:#cfc4ee;font-size:6cqw}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.chip{border:0;border-radius:11px;padding:11px 4px;font-weight:800;font-size:14px;background:#2a2142;color:#e6ddff}
+.chip:active{background:#3a2e5c}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0;font-size:13px;color:#b8aedb}
+.opt label{display:flex;flex-direction:column;gap:4px}
+.opt select{background:#0b0914;color:#fff;border:1px solid #2c2540;border-radius:10px;padding:9px;font-size:15px}
+.cast{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:13px;color:#b8aedb;margin:6px 0 4px}
+.cast label{display:flex;gap:6px;align-items:center}
+.fenrow{display:flex;gap:8px}
+#fen{flex:1;min-width:0;font-family:ui-monospace,monospace;font-size:12px;background:#0b0914;color:#fff;border:1px solid #2c2540;border-radius:10px;padding:9px}
+#msg{min-height:18px;font-size:13px;margin:8px 0;color:#ff8a8a}
 #msg.ok{color:#7be28b}
+.pick{width:100%;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:15px;background:#2a2142;color:#e6ddff}
 </style>
 </head>
 <body>
@@ -41,31 +50,32 @@
   <div class="card">
     <h2>1 · Your screenshot</h2>
     <input type="file" id="file" accept="image/*" style="display:none">
-    <button class="btn ghost" id="pick">Choose screenshot</button>
+    <button class="pick" id="pick">📷 Choose screenshot</button>
     <div class="shot" id="shot" hidden><img id="img" alt=""><div class="hint">Match the board below to this picture. Tap a piece, then tap squares.</div></div>
   </div>
 
   <div class="card">
     <h2>2 · Build the position</h2>
+    <div class="seg"><button id="sW" class="on">White pieces</button><button id="sB">Black pieces</button></div>
     <div class="pal" id="pal"></div>
     <div id="bd"></div>
-    <div class="row">
-      <button class="btn ghost" id="bStart">Start position</button>
-      <button class="btn ghost" id="bClear">Clear</button>
-      <button class="btn ghost" id="bFlip">Flip view</button>
+    <div class="tools">
+      <button class="chip" id="bStart">Reset</button>
+      <button class="chip" id="bClear">Clear</button>
+      <button class="chip" id="bFlip">Flip</button>
     </div>
     <div class="opt">
-      <label>To move <select id="turn"><option value="w">White</option><option value="b">Black</option></select></label>
-      <label>You play <select id="me"><option value="auto">Side to move</option><option value="w">White</option><option value="b">Black</option><option value="2">Both sides</option></select></label>
+      <label>To move<select id="turn"><option value="w">White</option><option value="b">Black</option></select></label>
+      <label>You play<select id="me"><option value="auto">Side to move</option><option value="w">White</option><option value="b">Black</option><option value="2">Both sides</option></select></label>
     </div>
-    <div class="opt" id="cast">
+    <div class="cast" id="cast">
       <label><input type="checkbox" id="cK" checked>White O-O</label>
       <label><input type="checkbox" id="cQ" checked>White O-O-O</label>
       <label><input type="checkbox" id="ck" checked>Black O-O</label>
       <label><input type="checkbox" id="cq" checked>Black O-O-O</label>
     </div>
     <label class="muted" style="display:block;margin-top:8px">Or paste a FEN</label>
-    <div class="row"><input id="fen" spellcheck="false" autocapitalize="off" autocorrect="off"><button class="btn ghost" id="bLoad" style="flex:0 0 auto;min-width:80px">Load</button></div>
+    <div class="fenrow"><input id="fen" spellcheck="false" autocapitalize="off" autocorrect="off"><button class="chip" id="bLoad">Load</button></div>
     <div id="msg"></div>
     <button class="btn" id="bPlay">Play from here</button>
   </div>
@@ -73,21 +83,21 @@
 </div>
 <script>
 (function(){
-const GL={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+const GL={K:'♚\uFE0E',Q:'♛\uFE0E',R:'♜\uFE0E',B:'♝\uFE0E',N:'♞\uFE0E',P:'♟\uFE0E'};let side='w';
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 let B=new Array(64).fill(''),tool='P',flip=false;
 const $=id=>document.getElementById(id);
 function pal(){const p=$('pal');p.innerHTML='';
-  const items=['K','Q','R','B','N','P','x','k','q','r','b','n','p'];
-  items.forEach(c=>{const b=document.createElement('button');
-    if(c==='x'){b.textContent='⌫';b.dataset.t='x';}
-    else{b.textContent=GL[c.toUpperCase()];b.dataset.t=c;if(c===c.toLowerCase())b.className='k2';}
+  ['K','Q','R','B','N','P'].map(c=>side==='w'?c:c.toLowerCase()).concat(['x']).forEach(c=>{const b=document.createElement('button');
+    if(c==='x'){b.textContent='⌫';b.className='er';}
+    else{const sp=document.createElement('span');sp.textContent=GL[c.toUpperCase()];sp.className=side==='w'?'pc-w':'pc-b';b.appendChild(sp);}
     if(c===tool)b.classList.add('on');
     b.onclick=()=>{tool=c;pal();};p.appendChild(b);});}
+function setSide(v){side=v;$('sW').classList.toggle('on',v==='w');$('sB').classList.toggle('on',v==='b');if(tool!=='x')tool=v==='w'?tool.toUpperCase():tool.toLowerCase();pal();}
 function draw(){const g=$('bd');g.innerHTML='';
   for(let v=0;v<64;v++){const sq=flip?63-v:v;const r=sq>>3,f=sq&7;
     const d=document.createElement('div');d.className=((r+f)%2?'d':'l');
-    const p=B[sq];if(p){d.textContent=GL[p.toUpperCase()];d.className+=p===p.toUpperCase()?' w':' k';}
+    const p=B[sq];if(p){const sp=document.createElement('span');sp.textContent=GL[p.toUpperCase()];sp.className=p===p.toUpperCase()?'pc-w':'pc-b';d.appendChild(sp);}
     d.onclick=()=>{B[sq]=(tool==='x'||B[sq]===tool)?'':tool;draw();fenOut();};
     g.appendChild(d);}}
 function placement(){let s='';for(let r=0;r<8;r++){let n=0;for(let f=0;f<8;f++){const p=B[r*8+f];if(!p)n++;else{if(n){s+=n;n=0;}s+=p;}}if(n)s+=n;if(r<7)s+='/';}return s;}
@@ -108,6 +118,7 @@ function check(){
   for(let i=0;i<8;i++){if(B[i]==='P'||B[i]==='p'||B[56+i]==='P'||B[56+i]==='p')return 'Pawns cannot sit on the first or last rank.';}
   if(c('P')>8||c('p')>8)return 'More than eight pawns on one side.';
   return '';}
+$('sW').onclick=()=>setSide('w');$('sB').onclick=()=>setSide('b');
 $('pick').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;
   const u=URL.createObjectURL(f);$('img').src=u;$('shot').hidden=false;};
